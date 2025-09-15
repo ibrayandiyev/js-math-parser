@@ -1,0 +1,73 @@
+<html>
+<head>
+    <title>Math Parser Tester</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.0.0/math.js"></script>
+</head>
+<body>
+
+<input type="text" id="expression" style="width: 300px; height: 30px" />
+
+<script>
+
+// Evaluate an expression with given values
+const solve = (vals = []) => {
+    try {
+        const expression = document.getElementById('expression').value;
+
+        // Regular expression to match 's' followed by one or more digits (e.g., 's1', 's2')
+        const regex = /s\d+/g;
+        // Extracting matches
+        const matches = expression.match(regex);
+        const variables = [...new Set(matches)];
+
+        const scope = Object.fromEntries(variables.map(v => {
+            // Extracting only number by replacing non-numeric character
+            const number = Number(v.replace(/\D/g, ''));
+
+            // Assigning the value from the vals array to the corresponding scope variable.
+            // If vals does not contain a value the specified index, assigning 0 instead.
+            const value = vals[number - 1] || 0;
+
+            return [v, value];
+        }));
+        
+        const result = math.evaluate(expression, scope);
+        if (isNaN(result) || isFinite(result)) {
+            return vals[0] || 0;
+        }
+
+        return result;
+    } catch (err) {
+        // Handle any errors that occur during evaluation
+        console.error("An error occurred while evaluating an expression");
+
+        return vals[0] || 0;
+    }
+}
+
+// Check if an expression is valid
+function validateExpression(expression) {
+    try {
+        if (expression === null || expression === undefined || expression.trim() === '') {
+           return false;
+        }
+
+        // Extracting variables
+        const regex = /s\d+/g;
+        const matches = expression.match(regex);
+        const variables = [...new Set(matches)];
+
+        // Creating dummy scope with zeros for the variables
+        const dummyScope = Object.fromEntries(variables.map(v => [v, 0]));
+
+        math.evaluate(expression, dummyScope);
+
+        return true;
+    } catch (err) {
+        return false;
+    }
+}
+</script>
+</body>
+</html>
